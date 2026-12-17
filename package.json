@@ -1,0 +1,14 @@
+{
+  "name": "jatto-tech-world",
+  "version": "2.0.0",
+  "description": "JATTO TECH WORLD — Customer-Focused NIN Assistance, CAC Registration & Digital Services Portal with Supabase & SEO",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node verify.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}

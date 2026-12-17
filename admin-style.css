@@ -1,0 +1,364 @@
+/* ==========================================================================
+   JATTO TECH WORLD - ADMIN MOBILE LAYER
+   Load AFTER /styles.css on admin.html only.
+   Pure presentation: no IDs, classes, HTML or JS are changed.
+   Delete the <link> to this file to go back to the old look.
+   ========================================================================== */
+
+.admin-body { padding-bottom: env(safe-area-inset-bottom, 0); }
+.admin-main { min-width: 0; }
+
+/* ---------- TABLET & PHONE (<= 1024px): sticky scrolling tab strip ---------- */
+@media (max-width: 1024px) {
+  .admin-shell { display: block; }
+
+  .admin-sidebar {
+    position: sticky;
+    top: 72px;
+    z-index: 80;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+  }
+  .admin-sidebar::-webkit-scrollbar { display: none; }
+
+  .admin-nav-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  /* "Signed in as" block moves to the end of the strip */
+  .admin-sidebar > div:first-child {
+    order: 99;
+    flex: 0 0 auto;
+    min-width: 190px;
+    margin: 0 !important;
+    padding: 4px 4px 4px 14px !important;
+    border-bottom: none !important;
+    border-left: 1.5px solid rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* ---------- PHONE (<= 768px) ---------- */
+@media (max-width: 768px) {
+
+  /* Header: keep Sign Out + Public Site buttons visible (styles.css hides them) */
+  .admin-body .header-container { height: 60px; gap: 8px; }
+  .admin-body .brand-symbol { width: 36px; height: 36px; }
+  .admin-body .symbol-j { font-size: 1.35rem; }
+  .admin-body .brand-title { font-size: 1.02rem; }
+  .admin-body .brand-sub { font-size: 0.62rem; }
+  .admin-body .header-actions { gap: 8px; }
+  .admin-body .header-actions .btn-sm {
+    display: inline-flex;          /* inline display:none on Sign Out still wins until JS shows it */
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+  /* "View Public Site" becomes an icon button (text stays for screen readers) */
+  .admin-body .header-actions a.btn { width: 40px; padding: 0; }
+  .admin-body .header-actions a.btn span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  .admin-sidebar { top: 60px; padding: 8px 10px; }
+  .admin-nav-btn { font-size: 0.84rem; }
+
+  /* Page spacing */
+  .admin-main { padding: 14px 12px 28px; }
+  .admin-panel {
+    padding: 16px 14px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .admin-panel-header { gap: 10px; margin-bottom: 14px; padding-bottom: 10px; }
+  .admin-panel-header h2 { font-size: 1.15rem; line-height: 1.25; }
+  .admin-panel-header h3 { font-size: 1.02rem; line-height: 1.25; }
+  #tab-overview h1 { font-size: 1.35rem !important; }
+
+  /* Header buttons / filter rows go full width and stack */
+  .admin-panel-header > .btn { width: 100%; }
+  .admin-panel-header > div { width: 100%; }
+  .admin-panel-header select,
+  .admin-panel-header input[type="search"],
+  .admin-panel-header input[type="date"] {
+    width: 100% !important;
+    flex: 1 1 100%;
+  }
+  .admin-panel-header > div > .btn { width: 100%; }
+
+  /* KPI cards: two per row, compact */
+  .admin-kpi-grid,
+  #analyticsKpiGrid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; margin-bottom: 16px; }
+  .admin-kpi-card { padding: 12px; border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); }
+  .admin-kpi-label { font-size: 0.68rem; }
+  .admin-kpi-value { font-size: 1.4rem; }
+  .admin-kpi-sub { font-size: 0.7rem; }
+
+  /* Forms: one column, roomy and zoom-proof inputs */
+  .admin-form-grid { gap: 0; }
+  .admin-field { margin-bottom: 14px; }
+  .admin-field label { font-size: 0.74rem; }
+  .admin-input,
+  .admin-select,
+  .admin-textarea { font-size: 16px; padding: 12px; min-height: 46px; }
+  .admin-textarea { min-height: 96px; }
+  .admin-main input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+  .admin-main form > .btn,
+  .admin-main form .btn[type="submit"] { width: 100%; }
+  .btn-sm { min-height: 42px; }
+
+  /* Blog category row */
+  #categoryForm .admin-field { min-width: 0 !important; flex: 1 1 100% !important; }
+  #categoryForm .btn { width: 100%; }
+
+  /* SEO link buttons: two per row */
+  #tab-seo a.btn {
+    flex: 1 1 calc(50% - 10px);
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* Analytics breakdown bars */
+  .admin-bar-row { grid-template-columns: minmax(70px, 110px) 1fr 44px; gap: 8px; font-size: 0.78rem; }
+  .admin-bar-row > :first-child { overflow-wrap: anywhere; }
+
+  /* Charts keep their own horizontal scroll */
+  #overviewTrafficChart,
+  #analyticsTrendChart { -webkit-overflow-scrolling: touch; }
+
+  .status-pill { white-space: normal; }
+
+  /* ---------- TABLES -> CARDS ---------- */
+  .admin-table-wrap { overflow: visible; }
+  .admin-table,
+  .admin-table tbody { display: block; width: 100%; }
+  .admin-table { position: relative; }
+
+  .admin-table thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  .admin-table tr {
+    display: block;
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 4px 14px;
+    margin-bottom: 12px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .admin-table td {
+    display: block;
+    padding: 9px 0;
+    border-bottom: 1.5px dashed #e2e8f0;
+    overflow-wrap: anywhere;
+  }
+  .admin-table td:last-child { border-bottom: none; }
+  .admin-table td:empty { display: none; }
+
+  .admin-table td::before {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  /* Buttons inside table cards wrap nicely */
+  .admin-table td .btn,
+  .admin-table td button { margin: 2px 6px 2px 0; min-height: 40px; }
+  .admin-table td img { max-width: 120px; height: auto; border-radius: 8px; }
+
+  /* Labels per table (same wording as the desktop column headers) */
+  #overviewRecentLogsBody td:nth-child(1)::before { content: "Date"; }
+  #overviewRecentLogsBody td:nth-child(2)::before { content: "Admin"; }
+  #overviewRecentLogsBody td:nth-child(3)::before { content: "Action"; }
+  #overviewRecentLogsBody td:nth-child(4)::before { content: "Summary"; }
+
+  #testimonialsTableBody td:nth-child(1)::before { content: "Order"; }
+  #testimonialsTableBody td:nth-child(2)::before { content: "Photo"; }
+  #testimonialsTableBody td:nth-child(3)::before { content: "Customer & Title"; }
+  #testimonialsTableBody td:nth-child(4)::before { content: "Status"; }
+  #testimonialsTableBody td:nth-child(5)::before { content: "Actions"; }
+
+  #enquiriesTableBody td:nth-child(1)::before { content: "Date"; }
+  #enquiriesTableBody td:nth-child(2)::before { content: "Ticket"; }
+  #enquiriesTableBody td:nth-child(3)::before { content: "Customer"; }
+  #enquiriesTableBody td:nth-child(4)::before { content: "Services & Message"; }
+  #enquiriesTableBody td:nth-child(5)::before { content: "Status"; }
+  #enquiriesTableBody td:nth-child(6)::before { content: "Actions"; }
+
+  #announcementsTableBody td:nth-child(1)::before { content: "Title"; }
+  #announcementsTableBody td:nth-child(2)::before { content: "Message"; }
+  #announcementsTableBody td:nth-child(3)::before { content: "Status"; }
+  #announcementsTableBody td:nth-child(4)::before { content: "Actions"; }
+
+  #articlesTableBody td:nth-child(1)::before { content: "Title & Slug"; }
+  #articlesTableBody td:nth-child(2)::before { content: "Category"; }
+  #articlesTableBody td:nth-child(3)::before { content: "Status"; }
+  #articlesTableBody td:nth-child(4)::before { content: "Publish Date"; }
+  #articlesTableBody td:nth-child(5)::before { content: "Actions"; }
+
+  #adminsTableBody td:nth-child(1)::before { content: "Name"; }
+  #adminsTableBody td:nth-child(2)::before { content: "Email"; }
+  #adminsTableBody td:nth-child(3)::before { content: "Role"; }
+  #adminsTableBody td:nth-child(4)::before { content: "Status"; }
+  #adminsTableBody td:nth-child(5)::before { content: "Actions"; }
+
+  #activityLogsTableBody td:nth-child(1)::before { content: "Timestamp"; }
+  #activityLogsTableBody td:nth-child(2)::before { content: "Administrator"; }
+  #activityLogsTableBody td:nth-child(3)::before { content: "Action"; }
+  #activityLogsTableBody td:nth-child(4)::before { content: "Entity"; }
+  #activityLogsTableBody td:nth-child(5)::before { content: "Summary"; }
+
+  /* "No records" style rows (single wide cell) get no label */
+  .admin-table td[colspan]::before { content: none !important; }
+
+  /* Login card */
+  .admin-login-wrap { padding: 20px 12px; }
+  .admin-login-card { padding: 24px 18px; box-shadow: 4px 4px 0 var(--ink); }
+}
+
+/* ---------- SMALL PHONES (<= 380px) ---------- */
+@media (max-width: 380px) {
+  .admin-kpi-grid,
+  #analyticsKpiGrid { grid-template-columns: 1fr !important; }
+  .admin-body .brand-sub { display: none; }
+  #tab-seo a.btn { flex-basis: 100%; }
+}
+
+/* ---------- Header buttons become icon-only on narrow phones (<= 480px) ---------- */
+@media (max-width: 480px) {
+  .admin-body .header-actions .btn-sm { width: 40px; padding: 0; }
+  .admin-body .header-actions .btn-sm span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   HAMBURGER DRAWER
+   Needs /admin-mobile.js. Without the script, the swipeable tab strip above
+   is used instead, so navigation never disappears.
+   ========================================================================== */
+.admin-menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop-xs);
+  cursor: pointer;
+}
+.admin-menu-toggle span {
+  display: block;
+  width: 20px;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 2px;
+}
+.admin-menu-overlay,
+.admin-drawer-close { display: none; }
+
+@media (max-width: 1024px) {
+  .admin-menu-toggle.is-visible { display: flex; }
+
+  body.admin-menu-open { overflow: hidden; }
+
+  .has-mobile-menu .admin-menu-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 290;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .has-mobile-menu .admin-menu-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Sidebar turns into a right-hand drawer */
+  .has-mobile-menu .admin-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(86vw, 320px);
+    z-index: 300;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 64px 16px 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-left: 3px solid var(--ink);
+    border-bottom: none;
+    box-shadow: none;
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.3s;
+  }
+  .has-mobile-menu .admin-sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+  }
+
+  .has-mobile-menu .admin-sidebar > div:first-child {
+    order: 0;
+    min-width: 0;
+    margin: 0 0 6px !important;
+    padding: 8px 6px 14px !important;
+    border-left: none;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  }
+
+  .has-mobile-menu .admin-nav-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 48px;
+    white-space: normal;
+  }
+
+  .has-mobile-menu .admin-drawer-close {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 310;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    color: var(--ink);
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: var(--shadow-pop-xs);
+    cursor: pointer;
+  }
+  .has-mobile-menu .admin-drawer-close.is-open { display: flex; }
+}

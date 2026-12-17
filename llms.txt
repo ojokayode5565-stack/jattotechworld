@@ -1,0 +1,42 @@
+# JATTO TECH WORLD
+
+> We Do It Right! Customer-focused NIN-related assistance and digital services in Nigeria.
+
+## Business Identity
+- Name: JATTO TECH WORLD
+- Status: Independent customer-focused technology and digital services business (not a government agency)
+- Phone Helpline: +2348073638878 (08073638878)
+- WhatsApp Support: +2349020960415 (09020960415)
+- Email: jattotechworld@gmail.com
+
+## Mission & Vision
+- Mission: To provide reliable, efficient and accessible technology and digital services while maintaining professionalism, integrity and excellent customer relations.
+- Vision: To become a trusted and recognised name in technology and digital service delivery, continually growing, innovating and creating value for individuals and businesses.
+
+## Services
+- NIN-Related Services (subject to applicable NIMC requirements and approval):
+  - NIN slip retrieval assistance
+  - Assistance with name correction or modification
+  - Assistance with date-of-birth correction
+  - Assistance with address updates
+  - Assistance with phone number updates
+  - General NIN-related enquiries and guidance
+- Other Digital & Technology Services:
+  - CAC Business Registration assistance
+  - Other digital and technology-related enquiries
+
+## Public Pages
+- /: Homepage
+- /about-us: Official About Us & Company Write-up
+- /nin-services: Overview of NIN-related services and official NIMC references
+- /nin-slip-retrieval: NIN Slip Retrieval Assistance
+- /nin-name-correction: NIN Name Correction & Modification Assistance
+- /nin-date-of-birth-modification: NIN Date of Birth Modification Guidance
+- /nin-address-update: NIN Address & Phone Number Update Assistance
+- /digital-services: Digital & Technology Services and CAC Registration
+- /blog: Blog & Resource Guides
+- /contact-us: Contact & Online Enquiry Form
+
+## Official NIMC Reference Links
+- National Identity Management Commission (NIMC): https://nimc.gov.ng/
+- NIMC Self-Service Modification Portal: https://selfservicemodification.nimc.gov.ng

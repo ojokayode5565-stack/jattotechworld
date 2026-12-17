@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | JATTO TECH WORLD</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#008751" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="admin-body">
+  <header class="site-header" id="header">
+    <div class="container header-container">
+      <a href="/" class="brand-logo" aria-label="Jatto Tech World Home">
+        <div class="brand-symbol"><span class="symbol-j">J</span><span class="symbol-tw">TW</span></div>
+        <div class="brand-text">
+          <span class="brand-title">JATTO TECH<span>.</span></span>
+          <span class="brand-sub">Administrator Portal</span>
+        </div>
+      </a>
+      <div class="header-actions" id="adminHeaderActions">
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          <span>View Public Site</span>
+        </a>
+        <button type="button" id="adminLogoutBtn" class="btn btn-primary btn-sm" style="display:none;">
+          <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOGIN / PASSWORD RESET / SETUP GATE -->
+  <section class="admin-login-wrap" id="adminAuthGate">
+    <div class="admin-login-card">
+      <div style="margin-bottom:18px;">
+        <span class="section-tag">PROTECTED ACCESS</span>
+        <h1 style="font-family:var(--font-display); font-size:1.7rem; font-weight:900; margin-bottom:6px;">Admin Dashboard Sign In</h1>
+        <p style="font-size:0.88rem; color:var(--ink-muted);">Only authorised administrators with active role assignments can access this portal.</p>
+      </div>
+
+      <div id="adminConfigWarning" class="nimc-notice-box" style="display:none; margin-top:0; margin-bottom:16px; background:#fef3c7;">
+        <h3 style="font-size:0.95rem;"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Supabase Configuration Needed</h3>
+        <p style="font-size:0.82rem;">Set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in your <code>.env</code> or <code>supabase-config.js</code>, then run <code>supabase/schema.sql</code> in your Supabase SQL Editor. See <code>ADMIN_AND_SEO_SETUP.md</code> for step-by-step setup.</p>
+      </div>
+
+      <div id="adminAuthFeedback" style="display:none; padding:10px 12px; border:2px solid var(--ink); border-radius:8px; font-size:0.85rem; font-weight:700; margin-bottom:14px;"></div>
+
+      <!-- Sign In Form -->
+      <form id="adminLoginForm">
+        <div class="admin-field">
+          <label for="loginEmail">Administrator Email</label>
+          <input type="email" id="loginEmail" class="admin-input" required autocomplete="email" placeholder="admin@jattotechworld.com" />
+        </div>
+        <div class="admin-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="admin-input" required autocomplete="current-password" placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i> Sign In Securely
+        </button>
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" id="showResetFormBtn" style="background:none; border:none; color:var(--primary-green-dark); font-weight:800; font-size:0.84rem; cursor:pointer; text-decoration:underline;">
+            Forgot password? Request reset email
+          </button>
+        </div>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="adminResetForm" style="display:none;">
+        <div class="admin-field">
+          <label for="resetEmail">Registered Administrator Email</label>
+          <input type="email" id="resetEmail" class="admin-input" required placeholder="admin@jattotechworld.com" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Password Reset Link</button>
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" id="backToLoginBtn" style="background:none; border:none; color:var(--ink-muted); font-weight:800; font-size:0.84rem; cursor:pointer; text-decoration:underline;">
+            Back to Sign In
+          </button>
+        </div>
+      </form>
+
+      <!-- Set New Password Form (Recovery flow) -->
+      <form id="adminNewPasswordForm" style="display:none;">
+        <div class="admin-field">
+          <label for="newPasswordInput">New Administrator Password</label>
+          <input type="password" id="newPasswordInput" class="admin-input" required minlength="8" placeholder="Minimum 8 characters" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PROTECTED ADMIN SHELL -->
+  <div class="admin-shell" id="adminDashboardShell" style="display:none;">
+    <aside class="admin-sidebar" aria-label="Admin Navigation">
+      <div style="padding:8px 6px 14px; border-bottom:1.5px solid rgba(255,255,255,0.16); margin-bottom:6px;">
+        <div style="font-size:0.72rem; text-transform:uppercase; color:#a7f3d0; font-weight:800;">Signed in as</div>
+        <div id="adminIdentityEmail" style="font-size:0.86rem; font-weight:800; word-break:break-all;">-</div>
+        <span id="adminIdentityRole" class="status-pill status-active" style="margin-top:6px; color:var(--ink);">admin</span>
+      </div>
+
+      <button type="button" class="admin-nav-btn active" data-tab="overview"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Overview</button>
+      <button type="button" class="admin-nav-btn" data-tab="analytics"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Visitor Analytics</button>
+      <button type="button" class="admin-nav-btn" data-tab="testimonials"><i class="fa-solid fa-images" aria-hidden="true"></i> Testimonials</button>
+      <button type="button" class="admin-nav-btn" data-tab="enquiries"><i class="fa-solid fa-inbox" aria-hidden="true"></i> Enquiries</button>
+      <button type="button" class="admin-nav-btn" data-tab="content"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Content &amp; Notices</button>
+      <button type="button" class="admin-nav-btn" data-tab="blog"><i class="fa-solid fa-newspaper" aria-hidden="true"></i> Blog &amp; Articles</button>
+      <button type="button" class="admin-nav-btn" data-tab="seo"><i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i> SEO Management</button>
+      <button type="button" class="admin-nav-btn" data-tab="admins"><i class="fa-solid fa-users-gear" aria-hidden="true"></i> Admins &amp; Roles</button>
+      <button type="button" class="admin-nav-btn" data-tab="logs"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Activity Logs</button>
+    </aside>
+
+    <main class="admin-main">
+      <!-- 1. OVERVIEW TAB -->
+      <section class="admin-tab-pane" id="tab-overview">
+        <div class="admin-panel-header" style="border-bottom:none; padding-bottom:0; margin-bottom:18px;">
+          <div>
+            <h1 style="font-family:var(--font-display); font-size:1.75rem; font-weight:900;">Dashboard Overview</h1>
+            <p style="font-size:0.88rem; color:var(--ink-muted);">Live snapshot of visitors, testimonials, customer enquiries, blog articles, and recent admin activity.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshOverviewBtn"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh Data</button>
+        </div>
+
+        <div class="admin-kpi-grid" id="overviewKpiGrid"></div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h3>Visitor Traffic Trend (Last 14 Days)</h3>
+            <span class="status-pill status-published">Supabase Visitor Events</span>
+          </div>
+          <div id="overviewTrafficChart" style="width:100%; overflow-x:auto;"></div>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h3>Recent Administrative Activities</h3>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Date</th><th>Admin</th><th>Action</th><th>Summary</th></tr></thead>
+              <tbody id="overviewRecentLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. VISITOR ANALYTICS TAB -->
+      <section class="admin-tab-pane" id="tab-analytics" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2>Website Visitor Monitoring</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="analyticsRangeSelect" class="admin-select" style="width:auto;">
+                <option value="today">Today</option>
+                <option value="7d" selected>Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+                <option value="all">All Time</option>
+                <option value="custom">Custom Range</option>
+              </select>
+              <input type="date" id="analyticsFromDate" class="admin-input" style="width:auto; display:none;" />
+              <input type="date" id="analyticsToDate" class="admin-input" style="width:auto; display:none;" />
+              <select id="analyticsGroupSelect" class="admin-select" style="width:auto;">
+                <option value="daily" selected>Daily Trend</option>
+                <option value="weekly">Weekly Trend</option>
+                <option value="monthly">Monthly Trend</option>
+              </select>
+              <button type="button" id="applyAnalyticsFilterBtn" class="btn btn-primary btn-sm">Apply</button>
+            </div>
+          </div>
+
+          <div class="admin-kpi-grid" id="analyticsKpiGrid" style="grid-template-columns:repeat(3,1fr);"></div>
+          <div id="analyticsTrendChart" style="width:100%; overflow-x:auto; margin-top:12px;"></div>
+        </div>
+
+        <div class="admin-form-grid">
+          <div class="admin-panel"><h3>Most Visited Pages</h3><div id="analyticsPagesBreakdown" style="margin-top:12px;"></div></div>
+          <div class="admin-panel"><h3>Landing Pages</h3><div id="analyticsLandingBreakdown" style="margin-top:12px;"></div></div>
+          <div class="admin-panel"><h3>Device Categories</h3><div id="analyticsDevicesBreakdown" style="margin-top:12px;"></div></div>
+          <div class="admin-panel"><h3>Browser Categories</h3><div id="analyticsBrowsersBreakdown" style="margin-top:12px;"></div></div>
+          <div class="admin-panel"><h3>Referral Sources</h3><div id="analyticsReferrersBreakdown" style="margin-top:12px;"></div></div>
+          <div class="admin-panel"><h3>Approximate Region / Timezone</h3><div id="analyticsRegionsBreakdown" style="margin-top:12px;"></div></div>
+        </div>
+      </section>
+
+      <!-- 3. TESTIMONIALS TAB -->
+      <section class="admin-tab-pane" id="tab-testimonials" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2 id="testimonialFormTitle">Add / Edit Testimonial (Image Accordion)</h2>
+            <button type="button" id="resetTestimonialFormBtn" class="btn btn-outline btn-sm">New Testimonial</button>
+          </div>
+          <form id="testimonialForm">
+            <input type="hidden" id="testId" />
+            <div class="admin-form-grid">
+              <div class="admin-field"><label for="testCustomerName">Customer Name *</label><input type="text" id="testCustomerName" class="admin-input" required placeholder="e.g. Chidi Great" /></div>
+              <div class="admin-field"><label for="testLocation">Location</label><input type="text" id="testLocation" class="admin-input" placeholder="e.g. Lagos, Nigeria" /></div>
+              <div class="admin-field"><label for="testServiceTag">Service Tag</label><input type="text" id="testServiceTag" class="admin-input" placeholder="e.g. Slip Retrieval in 10 Mins" /></div>
+              <div class="admin-field"><label for="testTitle">Headline Title *</label><input type="text" id="testTitle" class="admin-input" required placeholder="e.g. Standard & Smart PVC Slip Retrieval" /></div>
+              <div class="admin-field"><label for="testRating">Rating (1 - 5)</label><input type="number" id="testRating" class="admin-input" min="1" max="5" value="5" /></div>
+              <div class="admin-field"><label for="testOrder">Display Order</label><input type="number" id="testOrder" class="admin-input" value="1" /></div>
+            </div>
+            <div class="admin-field"><label for="testQuote">Testimonial Content *</label><textarea id="testQuote" class="admin-textarea" rows="3" required placeholder="Customer testimonial quote..."></textarea></div>
+            <div class="admin-form-grid">
+              <div class="admin-field">
+                <label for="testImageFile">Upload Customer / Proof Photograph (Max 5MB, JPG/PNG/WebP/AVIF)</label>
+                <input type="file" id="testImageFile" class="admin-input" accept="image/jpeg,image/png,image/webp,image/avif" />
+              </div>
+              <div class="admin-field">
+                <label for="testImageUrl">Image URL (Auto-filled on upload or enter path)</label>
+                <input type="text" id="testImageUrl" class="admin-input" placeholder="assets/proofs/proof 1.webp or Supabase public URL" />
+              </div>
+            </div>
+            <div class="admin-form-grid">
+              <div class="admin-field"><label for="testImageAlt">Image Alt Text</label><input type="text" id="testImageAlt" class="admin-input" placeholder="Descriptive alt text for SEO & accessibility" /></div>
+              <div class="admin-field" style="justify-content:center;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:0.9rem; color:var(--ink);">
+                  <input type="checkbox" id="testIsPublished" checked /> Publish on public website immediately
+                </label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Testimonial</button>
+          </form>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header"><h3>All Testimonials</h3></div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Order</th><th>Photo</th><th>Customer &amp; Title</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="testimonialsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CUSTOMER ENQUIRIES TAB -->
+      <section class="admin-tab-pane" id="tab-enquiries" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2>Customer Enquiries</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="search" id="enquirySearchInput" class="admin-input" style="width:220px;" placeholder="Search name, ticket, phone..." />
+              <select id="enquiryStatusFilter" class="admin-select" style="width:auto;">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="contacted">Contacted</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Date</th><th>Ticket</th><th>Customer</th><th>Services &amp; Message</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="enquiriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. WEBSITE CONTENT & ANNOUNCEMENTS TAB -->
+      <section class="admin-tab-pane" id="tab-content" style="display:none;">
+        <div class="nimc-notice-box" style="margin-top:0; margin-bottom:20px;">
+          <h3><i class="fa-solid fa-lock" aria-hidden="true"></i> Protected Company Content Notice</h3>
+          <p>The official JATTO TECH WORLD About Us write-up on <code>/about-us</code> is strictly locked and preserved verbatim. It cannot be modified or overwritten through dynamic content settings.</p>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2>Manage Website Announcements</h2>
+            <button type="button" id="resetAnnouncementFormBtn" class="btn btn-outline btn-sm">New Announcement</button>
+          </div>
+          <form id="announcementForm">
+            <input type="hidden" id="annId" />
+            <div class="admin-form-grid">
+              <div class="admin-field"><label for="annBadge">Badge Label</label><input type="text" id="annBadge" class="admin-input" value="Notice" /></div>
+              <div class="admin-field"><label for="annTitle">Announcement Title *</label><input type="text" id="annTitle" class="admin-input" required placeholder="e.g. Service Desk Update" /></div>
+              <div class="admin-field"><label for="annLinkLabel">Optional Link Label</label><input type="text" id="annLinkLabel" class="admin-input" placeholder="e.g. Read Guide" /></div>
+              <div class="admin-field"><label for="annLinkUrl">Optional Link URL</label><input type="text" id="annLinkUrl" class="admin-input" placeholder="e.g. /nin-services" /></div>
+            </div>
+            <div class="admin-field"><label for="annMessage">Message *</label><textarea id="annMessage" class="admin-textarea" rows="2" required></textarea></div>
+            <div class="admin-field">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; color:var(--ink);">
+                <input type="checkbox" id="annPublished" /> Publish announcement bar on website
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Announcement</button>
+          </form>
+
+          <div class="admin-table-wrap" style="margin-top:20px;">
+            <table class="admin-table">
+              <thead><tr><th>Title</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="announcementsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header"><h3>Homepage Promotional Highlight Block</h3></div>
+          <form id="promoContentForm">
+            <div class="admin-field"><label for="promoTitle">Highlight Heading</label><input type="text" id="promoTitle" class="admin-input" /></div>
+            <div class="admin-field"><label for="promoBody">Highlight Description</label><textarea id="promoBody" class="admin-textarea" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-primary">Update Highlight</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. BLOG & ARTICLES TAB -->
+      <section class="admin-tab-pane" id="tab-blog" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2>Manage Blog Categories</h2>
+          </div>
+          <form id="categoryForm" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="admin-field" style="flex:1; min-width:200px; margin-bottom:0;"><label for="catName">Category Name</label><input type="text" id="catName" class="admin-input" required placeholder="e.g. NIMC Updates" /></div>
+            <div class="admin-field" style="flex:1; min-width:200px; margin-bottom:0;"><label for="catSlug">Category Slug</label><input type="text" id="catSlug" class="admin-input" required placeholder="e.g. nimc-updates" /></div>
+            <button type="submit" class="btn btn-primary">Add Category</button>
+          </form>
+          <div id="categoriesChipsList" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;"></div>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2 id="articleFormHeading">Create / Edit Blog Article</h2>
+            <button type="button" id="resetArticleFormBtn" class="btn btn-outline btn-sm">New Article</button>
+          </div>
+          <form id="articleForm">
+            <input type="hidden" id="artId" />
+            <div class="admin-form-grid">
+              <div class="admin-field"><label for="artTitle">Article Title *</label><input type="text" id="artTitle" class="admin-input" required /></div>
+              <div class="admin-field"><label for="artSlug">URL Slug *</label><input type="text" id="artSlug" class="admin-input" required placeholder="how-to-retrieve-your-nin-slip" /></div>
+              <div class="admin-field"><label for="artCategory">Category</label><select id="artCategory" class="admin-select"></select></div>
+              <div class="admin-field"><label for="artStatus">Publication Status</label><select id="artStatus" class="admin-select"><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option></select></div>
+              <div class="admin-field"><label for="artPublishAt">Publish / Schedule Date &amp; Time</label><input type="datetime-local" id="artPublishAt" class="admin-input" /></div>
+              <div class="admin-field"><label for="artFeaturedFile">Upload Featured Image (blog-images bucket)</label><input type="file" id="artFeaturedFile" class="admin-input" accept="image/jpeg,image/png,image/webp,image/avif" /></div>
+              <div class="admin-field"><label for="artFeaturedUrl">Featured Image URL</label><input type="text" id="artFeaturedUrl" class="admin-input" placeholder="/assets/slide1_identity.jpg" /></div>
+              <div class="admin-field"><label for="artFeaturedAlt">Featured Image Alt Text</label><input type="text" id="artFeaturedAlt" class="admin-input" /></div>
+              <div class="admin-field"><label for="artSeoTitle">SEO Title</label><input type="text" id="artSeoTitle" class="admin-input" /></div>
+              <div class="admin-field"><label for="artSocialImage">Social Sharing Image URL</label><input type="text" id="artSocialImage" class="admin-input" /></div>
+            </div>
+            <div class="admin-field"><label for="artMetaDesc">Meta Description</label><input type="text" id="artMetaDesc" class="admin-input" maxlength="165" /></div>
+            <div class="admin-field"><label for="artExcerpt">Excerpt</label><textarea id="artExcerpt" class="admin-textarea" rows="2"></textarea></div>
+            <div class="admin-field"><label for="artContent">Article HTML Content *</label><textarea id="artContent" class="admin-textarea" rows="8" required placeholder="<h2>Heading</h2><p>Original helpful guidance...</p>"></textarea></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Article</button>
+          </form>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header"><h3>All Blog Articles</h3></div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Title &amp; Slug</th><th>Category</th><th>Status</th><th>Publish Date</th><th>Actions</th></tr></thead>
+              <tbody id="articlesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SEO MANAGEMENT TAB -->
+      <section class="admin-tab-pane" id="tab-seo" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2>Google Search Console &amp; Analytics Integrations</h2>
+          </div>
+          <form id="googleIntegrationsForm" class="admin-form-grid">
+            <div class="admin-field"><label for="gscCodeInput">Google Search Console Verification Code</label><input type="text" id="gscCodeInput" class="admin-input" placeholder="Paste verification meta content token" /></div>
+            <div class="admin-field"><label for="ga4IdInput">Google Analytics 4 Measurement ID</label><input type="text" id="ga4IdInput" class="admin-input" placeholder="G-XXXXXXXXXX" /></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">Save Google Integration Settings</button></div>
+          </form>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; padding-top:14px; border-top:1.5px dashed #cbd5e1;">
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View sitemap.xml</a>
+            <a href="/robots.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View robots.txt</a>
+            <a href="/site.webmanifest" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View site.webmanifest</a>
+            <a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View llms.txt</a>
+            <a href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Google Search Console</a>
+            <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Rich Results Test</a>
+            <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">PageSpeed Insights</a>
+          </div>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header"><h3>Edit Public Page SEO Metadata</h3></div>
+          <form id="seoPageForm">
+            <div class="admin-form-grid">
+              <div class="admin-field">
+                <label for="seoPageSelect">Select Public Page</label>
+                <select id="seoPageSelect" class="admin-select"></select>
+              </div>
+              <div class="admin-field">
+                <label for="seoCanonicalInput">Canonical URL</label>
+                <input type="text" id="seoCanonicalInput" class="admin-input" placeholder="https://jattotechworld.com/..." />
+              </div>
+              <div class="admin-field" style="grid-column:1/-1;">
+                <label for="seoTitleInput">SEO Title * <span id="seoTitleCount" style="color:var(--primary-green);"></span></label>
+                <input type="text" id="seoTitleInput" class="admin-input" required />
+              </div>
+              <div class="admin-field" style="grid-column:1/-1;">
+                <label for="seoDescInput">Meta Description * <span id="seoDescCount" style="color:var(--primary-green);"></span></label>
+                <textarea id="seoDescInput" class="admin-textarea" rows="2" required></textarea>
+              </div>
+              <div class="admin-field">
+                <label for="seoOgFile">Upload Social Sharing Image (website-media)</label>
+                <input type="file" id="seoOgFile" class="admin-input" accept="image/jpeg,image/png,image/webp,image/avif" />
+              </div>
+              <div class="admin-field">
+                <label for="seoOgUrl">Social Sharing / OG Image URL</label>
+                <input type="text" id="seoOgUrl" class="admin-input" />
+              </div>
+              <div class="admin-field">
+                <label for="seoOgAlt">Social Image Alt Text</label>
+                <input type="text" id="seoOgAlt" class="admin-input" />
+              </div>
+              <div class="admin-field">
+                <label for="seoRobotsInput">Robots Directive</label>
+                <input type="text" id="seoRobotsInput" class="admin-input" value="index, follow" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Page SEO Metadata</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 8. ADMINISTRATORS & ROLES TAB -->
+      <section class="admin-tab-pane" id="tab-admins" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header"><h2>Administrator Role Management</h2></div>
+          <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:16px;">
+            Creating an ordinary user in Supabase Authentication never grants admin privileges automatically. To add an administrator: first create the user in <strong>Supabase Dashboard &rarr; Authentication &rarr; Users</strong>, then assign their role below (Super Admin / Admin only).
+          </p>
+          <form id="assignAdminForm" class="admin-form-grid">
+            <div class="admin-field"><label for="adminTargetEmail">Supabase Auth User Email *</label><input type="email" id="adminTargetEmail" class="admin-input" required placeholder="newadmin@jattotechworld.com" /></div>
+            <div class="admin-field"><label for="adminTargetName">Full Name</label><input type="text" id="adminTargetName" class="admin-input" placeholder="Administrator Name" /></div>
+            <div class="admin-field"><label for="adminTargetRole">Role</label><select id="adminTargetRole" class="admin-select"><option value="admin">Admin</option><option value="editor">Editor</option><option value="super_admin">Super Admin</option></select></div>
+            <div class="admin-field"><label for="adminTargetActive">Access Status</label><select id="adminTargetActive" class="admin-select"><option value="true">Active (Enabled)</option><option value="false">Revoked (Disabled)</option></select></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">Assign / Update Administrator Role</button></div>
+          </form>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-panel-header"><h3>Registered Administrators</h3></div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="adminsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. ACTIVITY LOGS TAB -->
+      <section class="admin-tab-pane" id="tab-logs" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-panel-header">
+            <h2>Administrative Activity Logs</h2>
+            <select id="logTypeFilter" class="admin-select" style="width:auto;">
+              <option value="all">All Actions</option>
+              <option value="testimonial">Testimonials</option>
+              <option value="enquiry">Enquiries</option>
+              <option value="announcement">Announcements</option>
+              <option value="content">Site Content</option>
+              <option value="blog">Blog Articles</option>
+              <option value="seo">SEO Metadata</option>
+              <option value="admin_role">Admin Roles</option>
+            </select>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Timestamp</th><th>Administrator</th><th>Action</th><th>Entity</th><th>Summary</th></tr></thead>
+              <tbody id="activityLogsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script src="/supabase-config.js"></script>
+  <script src="/config.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

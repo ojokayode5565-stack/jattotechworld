@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /supabase/
+Disallow: /404
+
+Sitemap: https://jattotechworld.com/sitemap.xml

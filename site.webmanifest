@@ -1,0 +1,17 @@
+{
+  "name": "JATTO TECH WORLD",
+  "short_name": "JATTO TECH",
+  "description": "Customer-focused NIN-related assistance, CAC business registration, and digital services in Nigeria.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#008751",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
