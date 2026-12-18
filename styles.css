@@ -3549,6 +3549,62 @@ button, input, textarea {
   background: var(--primary-green);
 }
 
+.admin-kpi-grid.admin-kpi-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.admin-mobile-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-pop-xs);
+}
+
+.admin-mobile-bar-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.admin-mobile-drawer {
+  background: var(--forest-dark);
+  color: #ffffff;
+}
+
+.admin-mobile-drawer .drawer-header {
+  border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-mobile-drawer .drawer-close {
+  color: var(--ink);
+}
+
+.admin-mobile-drawer .drawer-links {
+  gap: 8px;
+}
+
+.admin-mobile-drawer .drawer-footer {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-search-input {
+  width: 220px;
+}
+
 @media (max-width: 1024px) {
   .blog-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -3569,19 +3625,55 @@ button, input, textarea {
     white-space: nowrap;
     width: auto;
   }
-  .admin-kpi-grid {
+  .admin-kpi-grid,
+  .admin-kpi-grid.admin-kpi-3 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 768px) {
+  body.admin-body {
+    padding-bottom: 24px;
+  }
   .blog-grid,
   .admin-kpi-grid,
+  .admin-kpi-grid.admin-kpi-3,
   .admin-form-grid {
     grid-template-columns: 1fr;
   }
   .admin-main {
-    padding: 18px 14px;
+    padding: 16px 12px;
+  }
+  .admin-panel {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+  .admin-login-card {
+    padding: 24px 18px;
+  }
+  .admin-panel-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-filter-row,
+  .admin-search-input,
+  .admin-filter-row .admin-select,
+  .admin-filter-row .admin-input {
+    width: 100%;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding: 9px 8px;
+    font-size: 0.8rem;
+  }
+  .admin-bar-row {
+    grid-template-columns: 1fr 48px;
+    gap: 6px;
+  }
+  .admin-bar-row .admin-bar-track {
+    grid-column: 1 / -1;
+    order: 3;
   }
 }
+
 

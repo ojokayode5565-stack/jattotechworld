@@ -1,29 +1,46 @@
-const BASE = 'http://localhost:5600';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BASE = 'http://localhost:5600';
 const EMOJI_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}]/u;
 
 async function verify() {
   const publicPages = [
     '/',
     '/about-us',
+    '/about-us/',
     '/nin-services',
+    '/nin-services/',
     '/nin-slip-retrieval',
+    '/nin-slip-retrieval/',
     '/nin-name-correction',
+    '/nin-name-correction/',
     '/nin-date-of-birth-modification',
+    '/nin-date-of-birth-modification/',
     '/nin-address-update',
+    '/nin-address-update/',
     '/digital-services',
+    '/digital-services/',
     '/contact-us',
+    '/contact-us/',
     '/blog',
+    '/blog/',
     '/blog/how-to-retrieve-your-nin-slip-in-nigeria',
+    '/blog/how-to-retrieve-your-nin-slip-in-nigeria/',
   ];
 
   const seoAndAssets = [
     '/styles.css',
+    '/admin-style.css',
     '/script.js',
+    '/admin-main.js',
     '/js/supabase-client.js',
     '/js/admin.js',
     '/vendor/supabase.js',
     '/config.js',
+    '/supabase-config.js',
     '/sitemap.xml',
     '/robots.txt',
     '/site.webmanifest',
@@ -45,7 +62,10 @@ async function verify() {
     if (!html.includes('<link rel="canonical"')) {
       throw new Error(`Missing canonical tag on ${route}`);
     }
-    console.log(`OK [200] ${route.padEnd(46)} Bytes: ${html.length}`);
+    if (/(href|src)="\/(styles\.css|script\.js|assets\/|vendor\/|js\/|admin-style\.css|admin-main\.js)/.test(html)) {
+      throw new Error(`Found root-relative asset path on ${route} (would break GitHub Pages subpath)`);
+    }
+    console.log(`OK [200] ${route.padEnd(48)} Bytes: ${html.length}`);
   }
 
   console.log('\n--- Checking Assets & SEO Root Files ---');
@@ -53,15 +73,21 @@ async function verify() {
     const res = await fetch(BASE + route);
     const buf = await res.arrayBuffer();
     if (res.status !== 200) throw new Error(`Expected 200 on ${route}, got ${res.status}`);
-    console.log(`OK [200] ${route.padEnd(46)} Bytes: ${buf.byteLength}`);
+    console.log(`OK [200] ${route.padEnd(48)} Bytes: ${buf.byteLength}`);
   }
 
-  // Check Admin noindex header and no service_role exposure
-  const adminRes = await fetch(BASE + '/admin');
-  const adminHtml = await adminRes.text();
-  if (adminRes.status !== 200) throw new Error(`Expected 200 on /admin`);
-  if (!adminHtml.includes('noindex, nofollow')) throw new Error('Missing noindex on /admin');
-  if (EMOJI_REGEX.test(adminHtml)) throw new Error('Emoji found on /admin');
+  // Check Admin routes (/admin and /admin/)
+  for (const adminRoute of ['/admin', '/admin/']) {
+    const adminRes = await fetch(BASE + adminRoute);
+    const adminHtml = await adminRes.text();
+    if (adminRes.status !== 200) throw new Error(`Expected 200 on ${adminRoute}`);
+    if (!adminHtml.includes('noindex, nofollow')) throw new Error(`Missing noindex on ${adminRoute}`);
+    if (!adminHtml.includes('admin-style.css') || !adminHtml.includes('admin-main.js')) {
+      throw new Error(`Missing mobile admin stylesheet/script on ${adminRoute}`);
+    }
+    if (EMOJI_REGEX.test(adminHtml)) throw new Error(`Emoji found on ${adminRoute}`);
+    console.log(`OK [200] ${adminRoute.padEnd(48)} (Mobile drawer + noindex verified)`);
+  }
 
   const cfgText = await (await fetch(BASE + '/config.js')).text();
   if (cfgText.toLowerCase().includes('service_role')) {
@@ -79,7 +105,7 @@ async function verify() {
   console.log('OK [301] /about-us.html -> /about-us');
 
   // Verify About Us verbatim content
-  const aboutHtml = await (await fetch(BASE + '/about-us')).text();
+  const aboutHtml = await (await fetch(BASE + '/about-us/')).text();
   const requiredPhrases = [
     'JATTO TECH WORLD is a customer-focused technology and digital services business committed to providing reliable, efficient and accessible solutions to individuals and businesses.',
     'To provide reliable, efficient and accessible technology and digital services while maintaining professionalism, integrity and excellent customer relations.',
@@ -93,10 +119,16 @@ async function verify() {
   }
   console.log('OK Verbatim About Us write-up verified');
 
-  // Verify homepage Image Accordion & About Us link
+  // Verify homepage Image Accordion & About Us relative link
   const homeHtml = await (await fetch(BASE + '/')).text();
   if (!homeHtml.includes('id="testimonialAccordion"')) throw new Error('Missing Image Accordion on homepage');
-  if (!homeHtml.includes('href="/about-us"')) throw new Error('Missing About Us link on homepage');
+  if (!homeHtml.includes('href="about-us/"')) throw new Error('Missing relative About Us link on homepage');
+
+  // Verify .nojekyll exists for GitHub Pages
+  if (!fs.existsSync(path.join(__dirname, '.nojekyll'))) {
+    throw new Error('Missing .nojekyll file for GitHub Pages');
+  }
+  console.log('OK .nojekyll present for GitHub Pages');
 
   // Verify JSON-LD parses cleanly on homepage
   const ldMatches = [...homeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

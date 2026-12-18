@@ -8,6 +8,23 @@
   const cfg = global.JTW_CONFIG || {};
   let client = null;
 
+  const BASE_PATH = (function () {
+    try {
+      const s = document.currentScript || document.querySelector('script[src*="supabase-client.js"]');
+      if (s && s.src) {
+        const p = new URL('../', s.src).pathname;
+        return p.endsWith('/') ? p : p + '/';
+      }
+    } catch (_) {}
+    return '/';
+  })();
+
+  function resolveAppUrl(relPath) {
+    const clean = String(relPath || '').replace(/^\/+/, '');
+    if (/^https?:\/\//i.test(relPath || '')) return relPath;
+    return BASE_PATH + clean;
+  }
+
   function isConfigured() {
     return Boolean(
       cfg.SUPABASE_URL &&
@@ -152,7 +169,11 @@
   }
 
   function getNormalizedPath() {
-    const raw = global.location.pathname || '/';
+    let raw = global.location.pathname || '/';
+    if (BASE_PATH !== '/' && raw.startsWith(BASE_PATH)) {
+      raw = '/' + raw.slice(BASE_PATH.length);
+    }
+    raw = raw.replace(/\/index\.html$/i, '/');
     return raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
   }
 
@@ -323,6 +344,9 @@
   }
 
   global.JTW = {
+    basePath: BASE_PATH,
+    assetUrl: resolveAppUrl,
+    pageUrl: resolveAppUrl,
     isConfigured,
     getClient,
     escapeHtml,

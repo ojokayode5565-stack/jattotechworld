@@ -364,10 +364,11 @@
       return;
     }
 
+    const assetUrl = (window.JTW && window.JTW.assetUrl) ? window.JTW.assetUrl : (p => p);
     tbody.innerHTML = cachedTestimonials.map(t => `
       <tr>
         <td><strong>#${t.display_order}</strong></td>
-        <td><img src="${esc(t.image_url || '/assets/proofs/proof 1.webp')}" alt="${esc(t.image_alt || t.customer_name)}" style="width:68px; height:48px; object-fit:cover; border:1.5px solid var(--ink); border-radius:6px;" /></td>
+        <td><img src="${esc(assetUrl(t.image_url || 'assets/proofs/proof 1.webp'))}" alt="${esc(t.image_alt || t.customer_name)}" style="width:68px; height:48px; object-fit:cover; border:1.5px solid var(--ink); border-radius:6px;" /></td>
         <td>
           <strong>${esc(t.customer_name)}</strong> (${esc(t.location || '-')})<br/>
           <span style="font-size:0.8rem; color:var(--ink-muted);">${esc(t.title)}</span>
@@ -490,6 +491,7 @@
 
     catSelect.innerHTML = '<option value="">Uncategorized</option>' + cachedCategories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
 
+    const pageUrl = (window.JTW && window.JTW.pageUrl) ? window.JTW.pageUrl : (p => p);
     const tbody = document.getElementById('articlesTableBody');
     tbody.innerHTML = cachedArticles.length ? cachedArticles.map(a => `
       <tr>
@@ -499,7 +501,7 @@
         <td>${esc(formatDateTime(a.published_at || a.created_at))}</td>
         <td style="white-space:nowrap;">
           <button type="button" class="btn btn-outline btn-sm" onclick="window.__jtwAdmin.editArticle('${a.id}')">Edit</button>
-          <a href="/blog/${esc(a.slug)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View</a>
+          <a href="${esc(pageUrl('blog/' + a.slug + '/'))}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View</a>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.__jtwAdmin.deleteArticle('${a.id}')">Delete</button>
         </td>
       </tr>
@@ -639,7 +641,7 @@
       if (!window.JTW.isConfigured()) return showAuthFeedback('Please configure Supabase credentials first.', true);
       sb = window.JTW.getClient();
       const email = document.getElementById('resetEmail').value.trim();
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/admin' });
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('#')[0] });
       if (error) return showAuthFeedback(error.message, true);
       showAuthFeedback('Password reset link sent if the email is registered.', false);
     });
@@ -834,7 +836,7 @@
           category_id: document.getElementById('artCategory').value || null,
           status,
           published_at: publishedAt,
-          featured_image_url: imgUrl || '/assets/slide1_identity.jpg',
+          featured_image_url: imgUrl || 'assets/slide1_identity.jpg',
           featured_image_alt: document.getElementById('artFeaturedAlt').value.trim(),
           seo_title: document.getElementById('artSeoTitle').value.trim(),
           meta_description: document.getElementById('artMetaDesc').value.trim(),

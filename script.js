@@ -239,7 +239,8 @@ async function initTestimonialAccordion() {
     const esc = window.JTW.escapeHtml;
     container.innerHTML = data.map((item, idx) => {
       const isOpen = idx === 0;
-      const imgUrl = item.image_url || 'assets/proofs/proof 1.webp';
+      const rawImg = item.image_url || 'assets/proofs/proof 1.webp';
+      const imgUrl = (window.JTW && window.JTW.assetUrl) ? window.JTW.assetUrl(rawImg) : rawImg;
       const imgAlt = item.image_alt || `${item.customer_name} - ${item.title}`;
       const metaLine = [item.location, item.service_tag].filter(Boolean).join(' - ');
 

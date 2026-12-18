@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
-  <link rel="stylesheet" href="/styles.css" />
-   <link rel="stylesheet" href="/admin-style.css" />
+  <link rel="stylesheet" href="styles.css" />
+   <link rel="stylesheet" href="admin-style.css" />
 </head>
 <body class="admin-body">
   <header class="site-header" id="header">
     <div class="container header-container">
-      <a href="/" class="brand-logo" aria-label="Jatto Tech World Home">
+      <a href="./" class="brand-logo" aria-label="Jatto Tech World Home">
         <div class="brand-symbol"><span class="symbol-j">J</span><span class="symbol-tw">TW</span></div>
         <div class="brand-text">
           <span class="brand-title">JATTO TECH<span>.</span></span>
@@ -24,7 +24,7 @@
         </div>
       </a>
       <div class="header-actions" id="adminHeaderActions">
-        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+        <a href="./" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
           <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
           <span>View Public Site</span>
         </a>
@@ -175,7 +175,7 @@
             </div>
           </div>
 
-          <div class="admin-kpi-grid" id="analyticsKpiGrid" style="grid-template-columns:repeat(3,1fr);"></div>
+          <div class="admin-kpi-grid admin-kpi-3" id="analyticsKpiGrid"></div>
           <div id="analyticsTrendChart" style="width:100%; overflow-x:auto; margin-top:12px;"></div>
         </div>
 
@@ -245,8 +245,8 @@
         <div class="admin-panel">
           <div class="admin-panel-header">
             <h2>Customer Enquiries</h2>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <input type="search" id="enquirySearchInput" class="admin-input" style="width:220px;" placeholder="Search name, ticket, phone..." />
+            <div class="admin-filter-row">
+              <input type="search" id="enquirySearchInput" class="admin-input admin-search-input" placeholder="Search name, ticket, phone..." />
               <select id="enquiryStatusFilter" class="admin-select" style="width:auto;">
                 <option value="all">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -375,10 +375,10 @@
           </form>
 
           <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; padding-top:14px; border-top:1.5px dashed #cbd5e1;">
-            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View sitemap.xml</a>
-            <a href="/robots.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View robots.txt</a>
-            <a href="/site.webmanifest" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View site.webmanifest</a>
-            <a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View llms.txt</a>
+            <a href="sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View sitemap.xml</a>
+            <a href="robots.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View robots.txt</a>
+            <a href="site.webmanifest" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View site.webmanifest</a>
+            <a href="llms.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View llms.txt</a>
             <a href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Google Search Console</a>
             <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Rich Results Test</a>
             <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">PageSpeed Insights</a>
@@ -481,11 +481,11 @@
     </main>
   </div>
 
-  <script src="/vendor/supabase.js"></script>
-  <script src="/supabase-config.js"></script>
-  <script src="/config.js"></script>
-  <script src="/js/supabase-client.js"></script>
-  <script src="/js/admin.js"></script>
-  <script src="/admin-main.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="admin-main.js"></script>
 </body>
 </html>

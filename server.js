@@ -135,7 +135,8 @@ function isBlockedPath(urlPath) {
   return (
     lower.startsWith('/.env') ||
     lower.startsWith('/.vscode') ||
-    lower.startsWith('/supabase') ||
+    lower === '/supabase' ||
+    lower.startsWith('/supabase/') ||
     lower.startsWith('/node_modules') ||
     lower === '/package.json' ||
     lower === '/package-lock.json' ||
@@ -215,8 +216,11 @@ async function handleDynamicSitemap(req, res) {
   res.end(xml);
 }
 
-async function handleBlogArticleRoute(req, res, slug) {
-  const articlePath = path.join(__dirname, 'article.html');
+async function handleBlogArticleRoute(req, res, slug, hasTrailingSlash) {
+  const folderIndex = path.join(__dirname, 'blog', slug, 'index.html');
+  const articlePath = (hasTrailingSlash && fs.existsSync(folderIndex))
+    ? folderIndex
+    : path.join(__dirname, 'article.html');
   let html = fs.readFileSync(articlePath, 'utf8');
 
   if (hasSupabaseConfig && slug) {
@@ -264,7 +268,8 @@ async function handleBlogArticleRoute(req, res, slug) {
 
 const server = http.createServer(async (req, res) => {
   const rawPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  const normalizedUrl = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+  const hasTrailingSlash = rawPath.length > 1 && rawPath.endsWith('/');
+  const normalizedUrl = hasTrailingSlash ? rawPath.replace(/\/+$/, '') : rawPath;
 
   if (isBlockedPath(normalizedUrl)) {
     send404(res);
@@ -308,13 +313,16 @@ window.JTW_CONFIG = Object.assign(window.JTW_CONFIG || {}, {
   // Individual Blog Article route: /blog/<slug>
   if (normalizedUrl.startsWith('/blog/') && normalizedUrl.length > 6) {
     const slug = normalizedUrl.slice(6);
-    await handleBlogArticleRoute(req, res, slug);
+    await handleBlogArticleRoute(req, res, slug, hasTrailingSlash);
     return;
   }
 
   // Clean HTML routes
   if (CLEAN_ROUTES[normalizedUrl]) {
-    const filePath = path.join(__dirname, CLEAN_ROUTES[normalizedUrl]);
+    const folderIndex = path.join(__dirname, normalizedUrl.slice(1), 'index.html');
+    const filePath = (hasTrailingSlash && normalizedUrl !== '/' && fs.existsSync(folderIndex))
+      ? folderIndex
+      : path.join(__dirname, CLEAN_ROUTES[normalizedUrl]);
     const headers = {
       'Content-Type': 'text/html; charset=UTF-8',
       'Cache-Control': 'no-cache',
